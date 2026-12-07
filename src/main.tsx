@@ -10,6 +10,7 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry:false }
 function App() {
   const auth = useQuery({queryKey:['session'],queryFn:session});
   const [busy,setBusy] = useState(false);
+  const [signingOut,setSigningOut] = useState(false);
   const [error,setError] = useState('');
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -20,23 +21,31 @@ function App() {
     try {
       await authenticate('login',{email:String(data.get('email')),password:String(data.get('password'))});
       form.reset();
-      await auth.refetch();
+      await auth.refetch({ throwOnError: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed.');
     } finally { setBusy(false); }
   }
   async function signOut() {
+    setError('');
+    setSigningOut(true);
     try {
       await authenticate('logout');
+      await queryClient.cancelQueries({ queryKey:['session'] });
+      queryClient.setQueryData(['session'],null);
       queryClient.removeQueries({queryKey:['sv-intelligence']});
-      await auth.refetch();
-    } catch (err) { setError(err instanceof Error ? err.message : 'Sign-out failed.'); }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Sign-out failed.');
+    } finally { setSigningOut(false); }
   }
-  if (auth.data && !auth.isError) return <>{error && <p role="alert" className="p-4">{error}</p>}<SvIntelligencePage signOut={() => void signOut()} /></>;
+  if (auth.data && !auth.isError) return <>
+    {error && <p role="alert" className="bg-rose-50 p-4 text-rose-800">{error}</p>}
+    <SvIntelligencePage signingOut={signingOut} signOut={() => void signOut()} />
+  </>;
   return <main className="grid min-h-screen place-items-center bg-slate-50 p-5 text-slate-950 dark:bg-zinc-950 dark:text-zinc-50">
     <Card className="w-full max-w-sm space-y-4 p-6">
       <h1 className="text-2xl font-semibold">SV Intelligence</h1>
-      <p className="text-sm">Sign in with your Solution Velocity platform administrator account.</p>
+      <p className="text-sm">Use your Solution Velocity admin account.</p>
       {auth.isLoading ? <Spinner label="Checking your session" /> : <>
         {auth.error instanceof ApiError && auth.error.status >= 500 && <p role="alert">{auth.error.message}</p>}
         <form onSubmit={signIn} className="space-y-3">
