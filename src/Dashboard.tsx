@@ -75,16 +75,16 @@ export function SvIntelligencePage({ signOut }: { signOut: () => void }) {
           }}>{sections[key]}</Button>)}
       </nav>
       <Card className="grid gap-3 p-4 text-sm sm:grid-cols-2 lg:grid-cols-5">
-        <label>Metric<Select value={metric} onChange={event => {setMetric(event.target.value);setBucket('');setActive('');}}>
+        <label>Metric<Select aria-label="Metric" value={metric} onChange={event => {setMetric(event.target.value);setBucket('');setActive('');}}>
           {Object.entries(metrics).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
         </Select></label>
         <label>From<Input type="date" value={from} onChange={event => setFrom(event.target.value)} /></label>
         <label>To<Input type="date" value={to} onChange={event => setTo(event.target.value)} /></label>
-        <label>Breakdown<Select value={dimension} onChange={event => {setDimension(event.target.value);setBucket('');setActive('');}}>
+        <label>Breakdown<Select aria-label="Breakdown" value={dimension} onChange={event => {setDimension(event.target.value);setBucket('');setActive('');}}>
           <option value="">Published breakdown</option>
           {Object.entries(dimensions).map(([key,label]) => <option key={key} value={key}>{label}</option>)}
         </Select></label>
-        <label>Group<Select value={bucket} disabled={!buckets.length} onChange={event => {setBucket(event.target.value);setActive('');}}>
+        <label>Group<Select aria-label="Group" value={bucket} disabled={!buckets.length} onChange={event => {setBucket(event.target.value);setActive('');}}>
           <option value="">All published groups</option>
           {buckets.map(key => <option key={key} value={key}>{labelBucket(key)}</option>)}
         </Select></label>
